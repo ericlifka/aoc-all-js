@@ -1,8 +1,9 @@
 import fs from "node:fs"
 import path from "node:path"
 
-let processDay = path.basename(process.argv[1].split('.')[0])
-let processYear = path.basename(path.dirname(process.argv[1]))
+let script = process.argv[1]
+let processDay = path.basename(path.basename(script, path.extname(script)))
+let processYear = path.basename(path.dirname(script))
 
 const filename = () => `input/${processYear}-${processDay}.txt`
 
