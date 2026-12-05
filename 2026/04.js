@@ -8,9 +8,6 @@ const chunkify = (barcode, size) => {
   for (let i = 0; i < barcode.length; i += size) {
     chunks.push(barcode.slice(i, i + size))
   }
-  while (chunks[ chunks.length - 1 ].length < size) {
-    chunks[ chunks.length - 1 ] += "?"
-  }
   return chunks
 }
 
@@ -19,6 +16,7 @@ const assembleRule = (ruleChunks) => {
   for (let i = 0; i < ruleChunks[0].length; i++) {
     ruleChunks.forEach( chunk => {
       rule[ i ] =
+        chunk[ i ] == undefined ? rule[ i ] :
         rule[ i ] == '?' ? chunk[ i ] :
         chunk[ i ] == '?' ? rule[ i ] :
         rule[ i ] == chunk[ i ] ? rule[ i ] :
