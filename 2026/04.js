@@ -1,27 +1,44 @@
 import { withInputLines } from "../utilities/with-input.js"
+import { sum } from "../utilities/reducers.js"
 
 let barcodes = withInputLines()
-  .map( barcode => barcode.split('') )
 
-const filters = {
-  not: f => (...args) => !f(...args),
-  allQuestionMarks: barcode => barcode.every( l => l == '?'),
-  onlyOneNonWildChar: barcode => {
-    let letters = barcode.reduce((letters, l) => {
-      letters[l] = (letters[l] || 0) + 1
-      return letters
-    }, {})
-    if (Object.keys(letters).length == 2 && letters.hasOwnProperty('?')) {
-      return true
-    }
-    return false
+const chunkify = (barcode, size) => {
+  let chunks = [ ]
+  for (let i = 0; i < barcode.length; i += size) {
+    chunks.push(barcode.slice(i, i + size))
   }
+  while (chunks[ chunks.length - 1 ].length < size) {
+    chunks[ chunks.length - 1 ] += "?"
+  }
+  return chunks
 }
 
-let allWild = barcodes.filter( filters.allQuestionMarks )
-barcodes = barcodes.filter( filters.not(filters.allQuestionMarks) )
+const assembleRule = (ruleChunks) => {
+  let rule = Array(ruleChunks[0].length).fill('?')
+  for (let i = 0; i < ruleChunks[0].length; i++) {
+    ruleChunks.forEach( chunk => {
+      rule[ i ] =
+        rule[ i ] == '?' ? chunk[ i ] :
+        chunk[ i ] == '?' ? rule[ i ] :
+        rule[ i ] == chunk[ i ] ? rule[ i ] :
+        'x'
+    })
+  }
+  return rule.join('')
+}
 
-let oneCharType = barcodes.filter( filters.onlyOneNonWildChar )
-barcodes = barcodes.filter( filters.not(filters.onlyOneNonWildChar) )
+const testRule = (rule) =>
+  !rule.includes('x')
 
-console.log(barcodes)
+const findShortestRule = (barcode) => {
+  for (let i = 1; i < barcode.length; i++) {
+    if (testRule(assembleRule(chunkify(barcode, i)))) {
+      return i
+    }
+  }
+  return barcode.length
+}
+
+console.log('part 1:', barcodes.map(findShortestRule).reduce(sum))
+console.log('part 2:', findShortestRule(barcodes.join('')))
